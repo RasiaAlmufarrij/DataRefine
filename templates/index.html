@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}DataRefine{% endblock %}
+
+{% block content %}
+
+<!-- Hero section -->
+<section class="hero reveal">
+
+    <span class="eyebrow"><i class="fa-solid fa-wand-magic-sparkles"></i> <span data-i18n="hero.eyebrow">Automated data
+            quality analysis</span></span>
+
+    <h1 data-i18n="hero.title">DataRefine</h1>
+
+    <p data-i18n="hero.subtitle">
+        Transform messy CSV files into clean, reliable datasets with
+        automated data quality analysis.
+    </p>
+
+</section>
+
+<!-- Upload section -->
+<section class="upload-section reveal" id="upload">
+
+    <div class="upload-card card">
+
+        <h2 data-i18n="upload.title">Upload Dataset</h2>
+
+        <p class="muted" data-i18n="upload.subtitle">Select a CSV file to begin the analysis.</p>
+
+        <form id="analyzeForm" action="{{ url_for('analyze') }}" method="POST" enctype="multipart/form-data">
+
+            <label class="dropzone" for="file-input">
+                <span class="dropzone-icon"><i class="fa-solid fa-cloud-arrow-up"></i></span>
+                <span class="dropzone-title" data-i18n="upload.chooseFile">Choose CSV file</span>
+                <span class="dropzone-hint" data-i18n="upload.dragHint">or drag and drop it here — .csv up to 50
+                    MB</span>
+                <span class="dropzone-file" data-file-name>
+                    No file selected
+                </span> <span class="dropzone-file-size" data-file-size></span>
+
+                <input id="file-input" type="file" name="file" accept=".csv" required>
+            </label>
+
+            <button type="submit" class="btn-primary btn-lg">
+                <i class="fa-solid fa-upload"></i>
+                <span data-i18n="upload.analyzeBtn">Analyze Dataset</span>
+            </button>
+
+            <div id="uploadSuccess" class="upload-success hidden">
+                <i class="fa-solid fa-circle-check"></i>
+                <span id="uploadSuccessText">
+                    Dataset uploaded successfully!
+                </span>
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+
+<!-- Features section -->
+<section class="features reveal" id="features">
+
+    <div class="feature-card card">
+
+        <div class="feature-header">
+            <span class="feature-icon">
+                <i class="fa-solid fa-chart-column"></i>
+            </span>
+
+            <h3 data-i18n="features.inspection.title">Data Inspection</h3>
+        </div>
+
+        <p data-i18n="features.inspection.body">
+            Analyze uploaded datasets, preview records,
+            and inspect data quality.
+        </p>
+
+        <ul class="feature-list">
+            <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="features.inspection.li1">Analyze uploaded datasets</span>
+            </li>
+
+            <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="features.inspection.li2">Preview records</span>
+            </li>
+
+            <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="features.inspection.li3">View statistics</span>
+            </li>
+        </ul>
+
+    </div>
+
+
+    <div class="feature-card card">
+
+        <div class="feature-header">
+            <span class="feature-icon">
+                <i class="fa-solid fa-broom"></i>
+            </span>
+
+            <h3 data-i18n="features.cleaning.title">Data Cleaning</h3>
+        </div>
+
+        <p data-i18n="features.cleaning.body">
+            Remove duplicates, handle missing values,
+            and filter unwanted columns.
+        </p>
+
+        <ul class="feature-list">
+            <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="features.cleaning.li1">Remove duplicates</span>
+            </li>
+
+            <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="features.cleaning.li2">Handle missing values</span>
+            </li>
+
+            <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="features.cleaning.li3">Filter columns</span>
+            </li>
+        </ul>
+
+    </div>
+
+
+    <div class="feature-card card">
+
+        <div class="feature-header">
+            <span class="feature-icon">
+                <i class="fa-solid fa-file-arrow-down"></i>
+            </span>
+
+            <h3 data-i18n="features.export.title">Export Results</h3>
+        </div>
+
+        <p data-i18n="features.export.body">
+            Compare the results and download the cleaned
+            dataset as a CSV file.
+        </p>
+
+        <ul class="feature-list">
+            <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="features.export.li1">Compare before &amp; after</span>
+            </li>
+
+            <li>
+                <i class="fa-solid fa-check"></i>
+                <span data-i18n="features.export.li2">Download cleaned CSV</span>
+            </li>
+        </ul>
+
+    </div>
+
+</section>
+
+{% endblock %}

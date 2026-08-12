@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+
+{% block title %}{% if cleaned_filename %}Cleaning Results{% else %}Analysis Report{% endif %} — DataRefine{% endblock
+%}
+
+{% block content %}
+
+
+<!-- Dataset overview -->
+<section class="dashboard reveal">
+
+    <div class="section-head">
+        <h2 data-i18n="report.overview.title">Dataset Overview</h2>
+        <p class="muted" data-i18n="report.overview.subtitle">Automated quality snapshot of your uploaded file.</p>
+    </div>
+
+    <div class="summary-grid">
+
+        <div class="summary-card card">
+            <span class="stat-icon blue"><i class="fa-solid fa-table-list"></i></span>
+            <h3 data-i18n="report.rows">Rows</h3>
+            <p>{{ rows }}</p>
+        </div>
+
+        <div class="summary-card card">
+            <span class="stat-icon indigo"><i class="fa-solid fa-table-columns"></i></span>
+            <h3 data-i18n="report.columns">Columns</h3>
+            <p>{{ columns }}</p>
+        </div>
+
+        <div class="summary-card card">
+            <span class="stat-icon amber"><i class="fa-solid fa-clone"></i></span>
+            <h3 data-i18n="report.duplicateRows">Duplicate Rows</h3>
+            <p>{{ duplicate_count }}</p>
+        </div>
+
+        <div class="summary-card card">
+            <span class="stat-icon green"><i class="fa-solid fa-memory"></i></span>
+            <h3 data-i18n="report.memoryUsage">Memory Usage</h3>
+            <p>{{ memory_usage }} KB</p>
+        </div>
+
+    </div>
+
+    <div class="health-section">
+
+        <div class="health-ring" style="--health-value: {{ health_score | default(0) }};"
+            data-health="{{ health_score | default(0) }}">
+            <svg viewBox="0 0 100 100">
+                <circle class="health-ring-track" cx="50" cy="50" r="42"></circle>
+                <circle class="health-ring-fill" cx="50" cy="50" r="42"></circle>
+            </svg>
+
+            <span class="health-ring-label">
+                {{ health_score | default(0) }}%
+            </span>
+        </div>
+
+        <h3 data-i18n="report.healthScore">
+            Health Score
+        </h3>
+
+        <p class="health-status" data-i18n="{{ health_status }}">
+            {{ health_status }}
+        </p>
+
+        <p class="health-description" data-i18n="{{ health_description }}">
+            {{ health_description }}
+        </p>
+
+    </div>
+
+</section>
+
+
+<!-- Data preview -->
+<section class="report-section reveal">
+
+    <h2 data-i18n="report.preview.title">Dataset Preview</h2>
+
+    <div class="preview-grid">
+
+        <div class="card table-card">
+            <h3><i class="fa-solid fa-arrow-up-short-wide"></i> <span data-i18n="report.preview.first">First 5
+                    Rows</span></h3>
+            <div class="table-wrap">
+                {{ preview_head | safe }}
+            </div>
+        </div>
+
+        <div class="card table-card">
+            <h3><i class="fa-solid fa-arrow-down-short-wide"></i> <span data-i18n="report.preview.last">Last 5
+                    Rows</span></h3>
+            <div class="table-wrap">
+                {{ preview_tail | safe }}
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- Missing values -->
+<section class="report-section reveal">
+
+    <h2 data-i18n="report.missing.title">Missing Values Analysis</h2>
+
+    <div class="card chart-card">
+
+        {% if missing_chart %}
+        <div class="chart-wrap">{{ missing_chart | safe }}</div>
+        {% else %}
+        <p class="success-banner">
+            <i class="fa-solid fa-circle-check"></i>
+            <span data-i18n="report.missing.none">No missing values found 🎉</span>
+        </p>
+        {% endif %}
+
+        {% if missing_table %}
+        <div class="table-wrap">{{ missing_table | safe }}</div>
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<!-- Data types -->
+<section class="report-section reveal">
+
+    <h2 data-i18n="report.dataTypes.title">Data Types Distribution</h2>
+
+    <div class="card chart-card">
+        <div class="chart-wrap">
+            {{ data_types_chart | safe }}
+        </div>
+    </div>
+
+</section>
+
+
+<!-- Cleaning options -->
+<section class="report-section reveal">
+
+    <h2 data-i18n="report.cleaningOptions.title">Cleaning Options</h2>
+
+    <div class="card form-card">
+
+        <form id="cleanForm" action="{{ url_for('clean') }}" method="POST">
+
+            <input type="hidden" name="filename" value="{{ filename }}">
+
+            <div class="form-group">
+
+                <label class="option option-check">
+
+                    <input type="checkbox" name="remove_duplicates">
+
+                    <span class="option-box"></span>
+
+                    <div class="option-content">
+
+                        <span class="option-label" data-i18n="report.cleaningOptions.removeDuplicates">
+                            Remove Duplicate Rows
+                        </span>
+
+                        <small class="option-description" data-i18n="report.cleaningOptions.removeDuplicatesDesc">
+                            Removes identical duplicate rows while keeping the first occurrence.
+                        </small>
+
+                    </div>
+
+                </label>
+
+            </div>
+
+            <div class="form-group">
+
+                <h3 data-i18n="report.cleaningOptions.missingValues">Missing Values</h3>
+
+                <label class="option option-radio">
+
+                    <input type="radio" name="missing_option" value="drop">
+
+                    <span class="option-box"></span>
+
+                    <div class="option-content">
+
+                        <span class="option-label" data-i18n="report.cleaningOptions.dropRows">
+                            Drop Missing Rows
+                        </span>
+
+                        <small class="option-description" data-i18n="report.cleaningOptions.dropRowsDesc">
+                            Removes rows containing one or more missing values.
+                        </small>
+
+                    </div>
+
+                </label>
+
+
+                <label class="option option-radio">
+
+                    <input type="radio" name="missing_option" value="fill">
+
+                    <span class="option-box"></span>
+
+                    <div class="option-content">
+
+                        <span class="option-label" data-i18n="report.cleaningOptions.fillValues">
+                            Fill Missing Values
+                        </span>
+
+                        <small class="option-description" data-i18n="report.cleaningOptions.fillValuesDesc">
+                            Fills numeric values with the mean and text values with the most frequent value (mode).
+                        </small>
+
+                    </div>
+
+                </label>
+
+            </div>
+
+            <div class="form-group">
+
+                <h3 data-i18n="report.cleaningOptions.removeColumns">Remove Columns</h3>
+
+                <p class="muted small" data-i18n="report.cleaningOptions.hint">Hold Ctrl / Cmd to select multiple
+                    columns.</p>
+                <p class="option-description" data-i18n="report.cleaningOptions.removeColumnsDesc">
+                    Selected columns will be permanently removed from the cleaned dataset.
+                </p>
+
+                <select name="remove_columns" multiple class="multi-select">
+
+                    {% for column in column_names %}
+
+                    <option value="{{ column }}">
+                        {{ column }}
+                    </option>
+
+                    {% endfor %}
+
+                </select>
+
+            </div>
+
+            <div class="button-container">
+
+                <button type="submit" class="btn-primary btn-lg">
+                    <i class="fa-solid fa-broom"></i>
+                    <span data-i18n="report.cleaningOptions.apply">Apply Cleaning</span>
+                </button>
+
+            </div>
+
+        </form>
+
+    </div>
+
+</section>
+{% endblock %}

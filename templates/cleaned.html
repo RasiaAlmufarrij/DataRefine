@@ -1,0 +1,408 @@
+{% extends "base.html" %}
+
+{% block title %}
+Cleaning Results — DataRefine
+{% endblock %}
+
+{% block content %}
+
+<!-- Dataset overview -->
+
+<section class="dashboard reveal">
+
+    <div class="section-head">
+        <h2 data-i18n="cleaned.overview.title">
+            Dataset Overview (After Cleaning)
+        </h2>
+
+        <p class="muted" data-i18n="cleaned.overview.subtitle">
+            Automated quality snapshot of your uploaded file after cleaning.
+        </p>
+    </div>
+
+    <div class="summary-grid">
+
+        <div class="summary-card card">
+            <span class="stat-icon blue">
+                <i class="fa-solid fa-table-list"></i>
+            </span>
+
+            <h3 data-i18n="report.rows">Rows</h3>
+            <p>{{ rows }}</p>
+        </div>
+
+        <div class="summary-card card">
+            <span class="stat-icon indigo">
+                <i class="fa-solid fa-table-columns"></i>
+            </span>
+
+            <h3 data-i18n="report.columns">Columns</h3>
+            <p>{{ columns }}</p>
+        </div>
+
+        <div class="summary-card card">
+            <span class="stat-icon amber">
+                <i class="fa-solid fa-clone"></i>
+            </span>
+
+            <h3 data-i18n="report.duplicateRows">
+                Duplicate Rows
+            </h3>
+
+            <p>{{ duplicate_count }}</p>
+        </div>
+
+        <div class="summary-card card">
+            <span class="stat-icon green">
+                <i class="fa-solid fa-memory"></i>
+            </span>
+
+            <h3 data-i18n="report.memoryUsage">
+                Memory Usage
+            </h3>
+
+            <p>{{ memory_usage }} KB</p>
+        </div>
+
+    </div>
+
+    <div class="health-section">
+
+        <div class="health-ring" style="--health-value: {{ health_score | default(0) }};"
+            data-health="{{ health_score | default(0) }}">
+
+            <svg viewBox="0 0 100 100">
+
+                <circle class="health-ring-track" cx="50" cy="50" r="42"></circle>
+
+                <circle class="health-ring-fill" cx="50" cy="50" r="42"></circle>
+
+            </svg>
+
+            <span class="health-ring-label">
+                {{ health_score }}%
+            </span>
+
+        </div>
+
+        <h3 data-i18n="cleaned.healthScore">
+            Dataset Health After Cleaning
+        </h3>
+
+        <p class="health-status" data-i18n="{{ health_status }}">
+            {{ health_status }}
+        </p>
+
+        <p class="health-description" data-i18n="{{ health_description }}">
+            {{ health_description }}
+        </p>
+
+    </div>
+
+</section>
+
+
+<div class="report-actions">
+
+    <a href="{{ url_for('download', filename=cleaned_filename) }}" class="btn-primary btn-lg btn-gradient">
+
+        <i class="fa-solid fa-file-arrow-down"></i>
+
+        <span data-i18n="report.download.downloadCsv">
+            Download Cleaned CSV
+        </span>
+
+    </a>
+
+    <a href="{{ url_for('export_report') }}" id="exportReportLink" class="btn-secondary btn-lg">
+
+        <i class="fa-solid fa-file-pdf"></i>
+
+        <span data-i18n="report.download.exportReport">
+            Export Report
+        </span>
+
+    </a>
+
+    <a href="{{ url_for('index') }}" class="btn-secondary btn-lg">
+
+        <i class="fa-solid fa-upload"></i>
+
+        <span data-i18n="cleaned.uploadAnother">
+            Upload Another Dataset
+        </span>
+
+    </a>
+
+</div>
+
+
+<section class="report-section reveal">
+
+    <h2 data-i18n="cleaned.preview.title">
+        Cleaned Dataset Preview
+    </h2>
+
+    <div class="preview-grid">
+
+        <div class="card table-card">
+
+            <h3>
+                <i class="fa-solid fa-arrow-up-short-wide"></i><span data-i18n="report.preview.first">First 5
+                    Rows</span>
+
+            </h3>
+
+            <div class="table-wrap">
+                {{ preview_head|safe }}
+            </div>
+
+        </div>
+
+        <div class="card table-card">
+
+            <h3>
+                <i class="fa-solid fa-arrow-down-short-wide"></i><span data-i18n="report.preview.last">Last 5
+                    Rows</span>
+            </h3>
+
+            <div class="table-wrap">
+                {{ preview_tail|safe }}
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<section class="report-section reveal">
+
+    <h2 data-i18n="report.missing.title">
+        Missing Values Analysis
+    </h2>
+
+    <div class="card chart-card">
+
+        {% if missing_chart %}
+        <div class="chart-wrap">
+            {{ missing_chart|safe }}
+        </div>
+        {% else %}
+
+        <p class="success-banner">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <span data-i18n="report.missing.none">
+                No missing values found
+            </span>
+
+        </p>
+
+        {% endif %}
+
+        {% if missing_table %}
+
+        <div class="table-wrap">
+            {{ missing_table|safe }}
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+
+<section class="report-section reveal">
+
+    <h2 data-i18n="report.dataTypes.title">
+        Data Types Distribution
+    </h2>
+
+    <div class="card chart-card">
+
+        <div class="chart-wrap">
+            {{ data_types_chart|safe }}
+        </div>
+
+    </div>
+
+</section>
+
+<!-- Cleaning summary -->
+{% if summary %}
+
+<section class="report-section reveal">
+
+    <h2 data-i18n="report.cleaningSummary.title">
+        Cleaning Summary
+    </h2>
+
+    <div class="summary-grid">
+
+        <div class="summary-card card compare-card">
+            <span class="stat-icon blue">
+                <i class="fa-solid fa-table-list"></i>
+            </span>
+
+            <h3 data-i18n="report.rows">Rows</h3>
+
+            <p dir="ltr">
+                {{ summary.rows_before }}
+                <span class="comparison-arrow">→</span>
+                {{ summary.rows_after }}
+            </p>
+        </div>
+
+        <div class="summary-card card compare-card">
+            <span class="stat-icon indigo">
+                <i class="fa-solid fa-table-columns"></i>
+            </span>
+
+            <h3 data-i18n="report.columns">Columns</h3>
+
+            <p dir="ltr">
+                {{ summary.columns_before }}
+                <span class="comparison-arrow">→</span>
+                {{ summary.columns_after }}
+            </p>
+        </div>
+
+        <div class="summary-card card compare-card">
+            <span class="stat-icon amber">
+                <i class="fa-solid fa-circle-exclamation"></i>
+            </span>
+
+            <h3 data-i18n="report.cleaningSummary.missingValues">
+                Missing Values
+            </h3>
+
+            <p dir="ltr">
+                {{ summary.missing_before }}
+                <span class="comparison-arrow">→</span>
+                {{ summary.missing_after }}
+            </p>
+        </div>
+
+        <div class="summary-card card compare-card">
+            <span class="stat-icon green">
+                <i class="fa-solid fa-clone"></i>
+            </span>
+
+            <h3 data-i18n="report.cleaningSummary.duplicates">
+                Duplicates
+            </h3>
+
+            <p dir="ltr">
+                {{ summary.duplicates_before }}
+                <span class="comparison-arrow">→</span>
+                {{ summary.duplicates_after }}
+            </p>
+        </div>
+
+    </div>
+
+    <div class="dataset-size">
+
+        <h4 data-i18n="report.cleaningSummary.datasetSize">
+            Dataset Size
+        </h4>
+
+        <div class="dataset-size-values">
+
+            <div class="dataset-size-item">
+
+                <span class="dataset-size-label" data-i18n="report.before">
+                    Before
+                </span>
+
+                <strong>{{ summary.size_before }} KB</strong>
+
+            </div>
+
+            <div class="dataset-size-item">
+
+                <span class="dataset-size-label" data-i18n="report.after">
+                    After
+                </span>
+
+                <strong>{{ summary.size_after }} KB</strong>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <div class="card cleaning-log-card">
+
+        <h3>
+            <i class="fa-solid fa-list-check"></i>
+
+            <span data-i18n="report.cleaningLog.title">
+                Cleaning Log
+            </span>
+        </h3>
+
+        {% if cleaning_log %}
+
+        <ul class="cleaning-log-list">
+
+            {% for entry in cleaning_log %}
+
+            <li class="cleaning-log-item">
+
+                <i class="fa-solid fa-check"></i>
+
+                <span class="log-text" data-original="{{ entry }}">
+                    {{ entry }}
+                </span>
+
+            </li>
+
+            {% endfor %}
+
+        </ul>
+
+        <p class="cleaning-log-success">
+
+            <i class="fa-solid fa-circle-check"></i>
+
+            <span data-i18n="report.cleaningLog.success">
+                Cleaning completed successfully.
+            </span>
+
+        </p>
+
+        {% else %}
+
+        <p class="muted small" data-i18n="report.cleaningLog.empty">
+            No cleaning actions were performed.
+        </p>
+
+        {% endif %}
+
+        {% if last_cleaned %}
+
+        <p class="last-cleaned">
+
+            <span data-i18n="report.cleaningLog.lastCleaned">
+                Last Cleaned:
+            </span>
+
+            <strong>{{ last_cleaned }}</strong>
+
+        </p>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+{% endblock %}

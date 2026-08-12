@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+
+<head>
+    <!-- Page settings -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}DataRefine{% endblock %}</title>
+
+    <!-- Favicon -->
+    <link rel="icon" type="image/png" href="{{ url_for('static', filename='images/favicon.png') }}">
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <!-- Custom stylesheet -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <!-- Apply saved theme + language before first paint (prevents flash) -->
+    <script>
+        (function () {
+            var html = document.documentElement;
+
+            if (localStorage.getItem("datamedic-theme") === "dark") {
+                html.classList.add("dark-mode");
+            }
+
+            var lang = localStorage.getItem("datamedic-lang") || "en";
+            html.setAttribute("lang", lang);
+            html.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+        })();
+    </script>
+
+    {% block head %}{% endblock %}
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="container navbar-inner">
+
+            <!-- Left -->
+            <a class="brand" href="{{ url_for('index') }}">
+                <span class="brand-mark">
+                    <img src="{{ url_for('static', filename='images/logo.png') }}" alt="DataRefine Logo"
+                        class="brand-logo">
+                </span>
+                <h1 class="logo">DataRefine</h1>
+            </a>
+
+            <!-- Center -->
+            <div class="nav-center">
+                <a class="nav-link" href="{{ url_for('index') }}">
+                    <i class="fa-solid fa-house"></i>
+                    <span data-i18n="nav.home">Home</span>
+                </a>
+
+                <a class="nav-link" href="{{ url_for('index') }}#features">
+                    <i class="fa-solid fa-layer-group"></i>
+                    <span data-i18n="nav.features">Features</span>
+                </a>
+
+                <button class="nav-link nav-button" onclick="document.getElementById('howToUseModal').showModal()">
+                    <i class="fa-solid fa-circle-info"></i>
+                    <span data-i18n="nav.howToUse">How to Use</span>
+                </button>
+            </div>
+
+            <!-- Right -->
+            <div class="nav-right">
+
+                <button class="lang-toggle" id="langToggle" type="button" aria-label="Switch language">
+                    <span class="lang-toggle-label">EN</span>
+                </button>
+
+
+                <button class="theme-toggle" id="themeToggle" type="button" aria-label="Toggle dark mode">
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+
+
+                <a class="nav-cta" href="{{ url_for('index') }}#upload">
+                    <i class="fa-solid fa-upload"></i>
+                    <span data-i18n="nav.uploadCsv"> Upload CSV</span>
+                </a>
+
+            </div>
+
+        </div>
+    </nav>
+
+    <!-- Flash messages -->
+    {% with messages = get_flashed_messages() %}
+    {% if messages %}
+    <div class="container flash-container">
+
+        {% for message in messages %}
+        <div class="flash-message">
+            <i class="fa-solid fa-circle-info flash-icon"></i>
+            <span class="flash-text">{{ message }}</span>
+            <button type="button" class="flash-close" aria-label="Dismiss">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+        {% endfor %}
+
+    </div>
+    {% endif %}
+    {% endwith %}
+
+    <!-- Page content -->
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container footer-inner">
+
+            <p><span data-i18n="footer.copyright">&copy; 2026 DataRefine. All rights reserved.</span></p>
+
+            <div class="footer-links">
+                <a href="#" onclick="document.getElementById('aboutModal').showModal(); return false;">
+                    <span data-i18n="footer.about">About</span>
+                </a>
+
+                <a href="#" onclick="document.getElementById('privacyModal').showModal(); return false;">
+                    <span data-i18n="footer.privacy">Privacy</span>
+                </a>
+
+                <a href="#" onclick="document.getElementById('termsModal').showModal(); return false;">
+                    <span data-i18n="footer.terms">Terms</span>
+                </a>
+            </div>
+
+        </div>
+    </footer>
+
+    <!-- Custom JavaScript -->
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+
+    {% block scripts %}
+    {% endblock %}
+
+
+    <dialog id="howToUseModal" class="modal">
+
+        <div class="modal-header">
+            <h2 data-i18n="modal.howToUse.title">How to Use</h2>
+
+            <button class="close-btn" onclick="document.getElementById('howToUseModal').close()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
+
+        <div class="modal-content">
+
+            <ol>
+                <li data-i18n="modal.howToUse.step1">Upload your CSV dataset.</li>
+                <li data-i18n="modal.howToUse.step2">Review the quality report.</li>
+                <li data-i18n="modal.howToUse.step3">Select the cleaning options.</li>
+                <li data-i18n="modal.howToUse.step4">Apply cleaning.</li>
+                <li data-i18n="modal.howToUse.step5">Download the cleaned CSV.</li>
+            </ol>
+
+        </div>
+
+    </dialog>
+
+
+    <dialog id="aboutModal" class="modal">
+
+        <div class="modal-header">
+
+            <h2 data-i18n="modal.about.title">About DataRefine</h2>
+
+            <button class="close-btn" onclick="aboutModal.close()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <div class="modal-content">
+
+            <p data-i18n="modal.about.body">
+                DataRefine is a web application that helps users inspect,
+                clean, and export CSV datasets through an intuitive dashboard.
+                It automates common data quality tasks, making datasets more
+                accurate and ready for analysis.
+            </p>
+
+        </div>
+
+    </dialog>
+
+    <dialog id="privacyModal" class="modal">
+
+        <div class="modal-header">
+
+            <h2 data-i18n="modal.privacy.title">Privacy Policy</h2>
+
+            <button class="close-btn" onclick="privacyModal.close()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <div class="modal-content">
+
+            <p data-i18n="modal.privacy.body">
+                Uploaded CSV files are processed only for analysis and cleaning.
+                No data is shared with third parties. Users are responsible for
+                the content of their uploaded datasets.
+            </p>
+
+        </div>
+
+    </dialog>
+
+    <dialog id="termsModal" class="modal">
+
+        <div class="modal-header">
+
+            <h2 data-i18n="modal.terms.title">Terms of Use</h2>
+
+            <button class="close-btn" onclick="termsModal.close()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <div class="modal-content">
+
+            <p data-i18n="modal.terms.body">
+                DataRefine is intended for educational and demonstration purposes.
+                Users should verify cleaned datasets before using them in
+                production or research environments.
+            </p>
+
+        </div>
+
+    </dialog>
+    <dialog id="cleanWarningModal" class="modal">
+
+        <div class="modal-header">
+
+            <h2 id="cleanWarningTitle">
+                No Cleaning Option Selected
+            </h2>
+
+            <button class="close-btn" onclick="cleanWarningModal.close()">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+
+        </div>
+
+        <div class="modal-content">
+
+            <p id="cleanWarningText">
+                Please select at least one cleaning option before applying.
+            </p>
+
+        </div>
+
+    </dialog>
+
+    <!-- Loading overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-box">
+            <img src="{{ url_for('static', filename='images/logo.png') }}" alt="DataRefine" class="loading-logo">
+            <div class="loading-spinner"></div>
+            <p class="loading-message" id="loadingMessage" data-i18n-dynamic="loading">Analyzing dataset...</p>
+            <div class="loading-progress">
+                <div class="loading-progress-bar" id="loadingProgressBar"></div>
+            </div>
+        </div>
+    </div>
+
+
+</body>
+
+</html>
